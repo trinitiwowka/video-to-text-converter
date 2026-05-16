@@ -1,0 +1,18 @@
+.venv/
+.whisper-cache/
+.whisper-cache-node/
+node_modules/
+dist/
+transcripts/
+/videos/
+.DS_Store
+
+# IDE and editors
+.idea/
+*.iml
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
