@@ -55,8 +55,22 @@ export function readDialogueLines(jsonPath: string, audioStream: AudioStream): D
 
 export function writeCombinedDialogue(outputDir: string, stem: string, lines: DialogueLine[]): string {
   const outputPath = join(outputDir, `${stem}.dialogue.txt`);
-  const body = lines
-    .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs || a.trackLabel.localeCompare(b.trackLabel))
+
+  // Deduplicate lines that have the same time and text across different tracks
+  const uniqueLines: DialogueLine[] = [];
+  const seen = new Set<string>();
+
+  const sorted = [...lines].sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs || a.trackLabel.localeCompare(b.trackLabel));
+
+  for (const line of sorted) {
+    const key = `${line.startMs}-${line.endMs}-${line.text}`;
+    if (!seen.has(key)) {
+      uniqueLines.push(line);
+      seen.add(key);
+    }
+  }
+
+  const body = uniqueLines
     .map((line) => `[${formatTimestamp(line.startMs)} - ${formatTimestamp(line.endMs)}] ${line.trackLabel}: ${line.text}`)
     .join("\n");
 
